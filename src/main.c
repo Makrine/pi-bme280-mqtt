@@ -27,7 +27,7 @@ int main() {
   mosquitto_will_set(mosq, LWT, 7, "Offline", 0, true);
 
   rc = mosquitto_connect(mosq, HOST, 1883, 60);
-  if(rc != 0){
+  if(rc != MOSQ_ERR_SUCCESS){
     printf("Client could not connect to broker! Error Code: %d\n", rc);
     mosquitto_destroy(mosq);
     //return -1; 
@@ -38,7 +38,7 @@ int main() {
 
   int status = bme280_init();
 
-  if(status != 0) {
+  if(status != MOSQ_ERR_SUCCESS) {
     return -1;
   }
   while(1) {
@@ -48,7 +48,7 @@ int main() {
     snprintf(buffer, sizeof(buffer), "{\"BME280\":{\"Temperature\":%.2f,\"Humidity\":%.2f, \"Pressure\": %.2f}}", data.temp, data.humidity, data.pressure);
     printf("{\"temperature\":%.2f,\"humidity\":%.2f, \"pressure\": %.2f}\033[0K\r", data.temp, data.humidity, data.pressure);
     fflush(stdout);
-    if(rc == 0 ) {
+    if(rc == MOSQ_ERR_SUCCESS ) {
       int rc_pub = mosquitto_publish(mosq, NULL, TOPIC, strlen(buffer), buffer, 0, false);
       if (rc_pub != MOSQ_ERR_SUCCESS ) {
         printf("Client could not publish! Error Code: %d\nReconnecting...\n", rc_pub);
@@ -57,7 +57,7 @@ int main() {
     }
     sleep(PUBLISH_INTERVAL);
   }
-  if(rc == 0) {
+  if(rc == MOSQ_ERR_SUCCESS) {
     mosquitto_disconnect(mosq);
     mosquitto_destroy(mosq);
   }
