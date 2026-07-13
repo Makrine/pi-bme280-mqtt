@@ -49,7 +49,11 @@ int main() {
     printf("{\"temperature\":%.2f,\"humidity\":%.2f, \"pressure\": %.2f}\033[0K\r", data.temp, data.humidity, data.pressure);
     fflush(stdout);
     if(rc == 0 ) {
-      mosquitto_publish(mosq, NULL, TOPIC, strlen(buffer), buffer, 0, false);
+      int rc_pub = mosquitto_publish(mosq, NULL, TOPIC, strlen(buffer), buffer, 0, false);
+      if (rc_pub != MOSQ_ERR_SUCCESS ) {
+        printf("Client could not publish! Error Code: %d\nReconnecting...\n", rc_pub);
+        mosquitto_reconnect_async(mosq);
+      }
     }
     sleep(PUBLISH_INTERVAL);
   }
