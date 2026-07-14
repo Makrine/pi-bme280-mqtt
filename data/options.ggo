@@ -1,0 +1,17 @@
+package "pi-bme280-mqtt"
+version "0.1"
+purpose "Gather data from a BME/P280 connected to your RPi and send it via MQTT"
+
+args "--func-name=cmdline_parser --conf-parser"
+defmode "MQTT"
+defmode "Monitor"
+
+option "config-file"	      c "Configuration file." string typestr="filename" optional default="./pi-bme280-mqtt.conf"
+option "user"               u "MQTT Username" string optional dependon="pass"
+option "pass"               p "MQTT Password" string optional dependon="user"
+modeoption "host"           H "MQTT Host" string typestr="IP or FQDN" mode="MQTT" required
+option "port"               P "MQTT port" int typestr="port number" optional default="1883"
+option "topic"              t "MQTT Topic" string typestr="topic" optional default="tele/bme280/SENSOR"
+option "interval"           i "Publish interval (seconds)" int optional default="1"
+option "lwt"                l "MQTT Last Will and Testament topic" string typestr="topic" optional default="tele/bme280/LWT"
+modeoption "monitor"        M "Do not connect MQTT. Only print sensor data to terminal." mode="Monitor" required
